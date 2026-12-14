@@ -2,7 +2,6 @@ import NextAuth from "next-auth";
 
 import {
   DEFAULT_LOGIN_REDIRECT,
-  apiAuthPrefix,
   publicRoutes,
   authRoutes,
 } from "@/routes";
@@ -14,15 +13,9 @@ export default auth((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
-  const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
-
   const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
 
   const isAuthRoute = authRoutes.includes(nextUrl.pathname);
-
-  if (isApiAuthRoute) {
-    return null;
-  }
 
   if (isAuthRoute) {
     if (isLoggedIn) {
@@ -39,6 +32,6 @@ export default auth((req) => {
 });
 
 export const config = {
-  // copied from clerk
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
+  // Skip /api/auth: auth() re-issues the session cookie on every request it wraps, which undid sign-out
+  matcher: ["/((?!api/auth|_next|.+\\.[\\w]+$).*)"],
 };
