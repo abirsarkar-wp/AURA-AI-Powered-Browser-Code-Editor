@@ -9,6 +9,7 @@
     "lint": "next lint",
     "postinstall": "prisma generate",
     "starters": "npx -y tsx scripts/build-starters.ts",
+    "test": "npx -y tsx scripts/check-github-import.ts",
     "build:cf": "prisma db push --skip-generate && opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "npm run build:cf && opennextjs-cloudflare deploy"

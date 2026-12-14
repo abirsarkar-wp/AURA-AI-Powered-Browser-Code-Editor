@@ -31,8 +31,8 @@ const nextConfig: NextConfig = {
     ];
   },
   reactStrictMode:false,
-  // shortcut: tutorial code has lint errors (@ts-ignore, any); type-check still runs. Fix and remove to lint in CI.
-  eslint: { ignoreDuringBuilds: true },
+  // Saving a project (or importing a GitHub repo) sends its whole file tree through a server action
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 
 export default nextConfig;
