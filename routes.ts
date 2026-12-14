@@ -5,7 +5,7 @@
  */
 
 export const publicRoutes: string[] = [
-   
+    "/", // landing page is public so visitors can see the project without signing in
 ]
 
 /**

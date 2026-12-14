@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mongodb"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -20,7 +20,7 @@ enum UserRole {
 }
 
 model User {
-  id       String    @id @default(cuid()) @map("_id")
+  id       String    @id @default(cuid())
   name     String?
   email    String    @unique
   image    String?
@@ -36,7 +36,7 @@ model User {
 }
 
 model Account {
-  id                String  @id @default(cuid()) @map("_id")
+  id                String  @id @default(cuid())
   userId            String  @map("user_id")
   type              String
   provider          String
@@ -64,7 +64,7 @@ enum Templates {
   ANGULAR
 }
 model Playground {
-  id  String @id @default(cuid()) @map("_id")
+  id  String @id @default(cuid())
   title  String
   description String?
   template   Templates  @default(REACT)
@@ -80,7 +80,7 @@ model Playground {
 
 
 model StarMark {
-  id  String @id @default(cuid()) @map("_id")
+  id  String @id @default(cuid())
   userId String
   playgroundId String
   isMarked  Boolean
@@ -92,7 +92,7 @@ model StarMark {
 }
 
 model TemplateFile {
-  id  String @id @default(cuid()) @map("_id")
+  id  String @id @default(cuid())
   content Json
   createdAt  DateTime  @default(now())
   updatedAt  DateTime @updatedAt
@@ -102,7 +102,7 @@ model TemplateFile {
 
 
 model ChatMessage {
-  id  String @id @default(cuid()) @map("_id")
+  id  String @id @default(cuid())
   userId String 
   role   String  // "user" or "assitant"
   content String

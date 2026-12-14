@@ -7,7 +7,7 @@ sequenceDiagram
   participant U as User
   participant A as AURA
   participant O as GitHub or Google
-  participant D as Prisma / MongoDB
+  participant D as Prisma / Postgres
   U->>A: Sign in
   A->>O: OAuth authorization
   O->>A: Callback with account

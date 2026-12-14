@@ -96,10 +96,13 @@ export const createPlayground = async (data: {
 };
 
 export const deleteProjectById = async (id: string) => {
+  const user = await currentUser();
+  if (!user?.id) return;
   try {
     await db.playground.delete({
       where: {
         id,
+        userId: user.id,
       },
     });
     revalidatePath("/dashboard");
@@ -112,10 +115,13 @@ export const editProjectById = async (
   id: string,
   data: { title: string; description: string }
 ) => {
+  const user = await currentUser();
+  if (!user?.id) return;
   try {
     await db.playground.update({
       where: {
         id,
+        userId: user.id,
       },
       data: data,
     });
@@ -126,10 +132,12 @@ export const editProjectById = async (
 };
 
 export const duplicateProjectById = async (id: string) => {
+  const user = await currentUser();
+  if (!user?.id) return;
   try {
     const originalPlayground = await db.playground.findUnique({
-      where: { id },
-      // todo: add tempalte files
+      where: { id, userId: user.id },
+      include: { templateFiles: true },
     });
     if (!originalPlayground) {
       throw new Error("Original playground not found");
@@ -141,8 +149,10 @@ export const duplicateProjectById = async (id: string) => {
         description: originalPlayground.description,
         template: originalPlayground.template,
         userId: originalPlayground.userId,
-
-        // todo: add template files
+        // Copy the saved code too, so the duplicate isn't a blank template.
+        ...(originalPlayground.templateFiles[0] && {
+          templateFiles: { create: { content: originalPlayground.templateFiles[0].content ?? "" } },
+        }),
       },
     });
 

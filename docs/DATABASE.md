@@ -1,6 +1,6 @@
 # Database design
 
-Prisma is configured for MongoDB in `prisma/schema.prisma`; `lib/db.ts` maintains one reusable client during development.
+Prisma is configured for PostgreSQL (Neon) in `prisma/schema.prisma`. `lib/db.ts` uses the `@prisma/adapter-pg` driver adapter so it runs on Cloudflare Workers; each pooled connection is used once (`maxUses: 1`) because Workers cannot share sockets across requests. The Cloudflare build runs `prisma db push` to create or update tables.
 
 ```mermaid
 erDiagram

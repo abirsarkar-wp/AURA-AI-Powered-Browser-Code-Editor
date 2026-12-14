@@ -1,5 +1,4 @@
 "use client";
-import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,6 +33,7 @@ import {
   TemplateFile,
   TemplateFolder,
 } from "@/modules/playground/lib/path-to-json";
+import WebContainerPreview from "@/modules/webcontainers/components/webcontainer-preview";
 import { useWebContainer } from "@/modules/webcontainers/hooks/useWebContainer";
 import {
   AlertCircle,
@@ -53,17 +53,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "sonner";
-const WebContainerPreview = dynamic(
-  () => import("@/modules/webcontainers/components/webcontainer-preview"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-full w-full flex items-center justify-center">
-        Loading WebContainer Preview...
-      </div>
-    ),
-  }
-);
+
 const MainPlaygroundPage = () => {
   const { id } = useParams<{ id: string }>();
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
@@ -238,8 +228,8 @@ const MainPlaygroundPage = () => {
           }
         }
 
-           await saveTemplateData(updatedTemplateData);
-          setTemplateData(updatedTemplateData);
+        await saveTemplateData(updatedTemplateData);
+        setTemplateData(updatedTemplateData);
 // Update open files
         const updatedOpenFiles = openFiles.map((f) =>
           f.id === targetFileId
@@ -392,7 +382,7 @@ const MainPlaygroundPage = () => {
 
               <div className="flex items-center gap-1">
                 <Tooltip>
-                  <TooltipTrigger asChild>
+                  <TooltipTrigger>
                     <Button
                       size="sm"
                       variant="outline"

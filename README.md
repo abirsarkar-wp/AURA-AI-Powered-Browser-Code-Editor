@@ -2,18 +2,18 @@
 
 <p align="center">
   <a href="https://github.com/abirsarkar-wp/AURA-AI-Powered-Browser-Code-Editor"><img src="https://img.shields.io/badge/AURA-browser%20IDE-6366f1?style=for-the-badge" alt="AURA" /></a>
-  <img src="https://img.shields.io/badge/Next.js-15.4.5-111827?style=for-the-badge&logo=nextdotjs" alt="Next.js 15.4.5" />
+  <img src="https://img.shields.io/badge/Next.js-15.5-111827?style=for-the-badge&logo=nextdotjs" alt="Next.js 15.5" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Prisma-6.13.0-2d3748?style=for-the-badge&logo=prisma" alt="Prisma 6.13.0" />
+  <img src="https://img.shields.io/badge/Prisma-6.19-2d3748?style=for-the-badge&logo=prisma" alt="Prisma 6.19" />
 </p>
 
 # AURA
 
 ### AI-Powered Browser Code Editor
 
-Code, run, preview, and manage multi-framework projects from a browser workspace. AURA combines a Next.js application, Auth.js authentication, MongoDB persistence, Monaco, xterm.js, and StackBlitz WebContainers. The checked-in starters initialize React, Next.js, Express, Vue, Hono, and Angular playgrounds.
+Code, run, preview, and manage multi-framework projects from a browser workspace. AURA combines a Next.js application, Auth.js authentication, Postgres (Neon) persistence, Monaco, xterm.js, and StackBlitz WebContainers. The checked-in starters initialize React, Next.js, Express, Vue, Hono, and Angular playgrounds.
 
-> Status: editor, templates, persistence, and WebContainer workflow are implemented. AI chat and completion depend on local Ollama/CodeLlama and need target-environment verification before production use.
+> Status: editor, templates, persistence, WebContainer workflow and AI are implemented. Deployed on Cloudflare Workers via OpenNext; AI uses any OpenAI-compatible API (Groq by default).
 
 ## Contents
 
@@ -35,9 +35,9 @@ Code, run, preview, and manage multi-framework projects from a browser workspace
 | Live runtime | WebContainer mount, `npm install`, terminal output, dev-server preview | Implemented |
 | Templates | React TS, Next.js, Express, Vue, Hono, Angular starters in the repository | Implemented |
 | Identity | GitHub and Google OAuth via Auth.js + Prisma Adapter | Implemented |
-| Persistence | MongoDB projects and serialized template-file tree | Implemented |
-| AI chat | Local Ollama CodeLlama request with client-side history | Environment-dependent |
-| Inline suggestions | Active-file context sent to a CodeLlama route | Implemented; runtime validation needed |
+| Persistence | Postgres (Neon) projects and serialized template-file tree | Implemented |
+| AI chat | OpenAI-compatible chat API (Groq default) with client-side history | Implemented |
+| Inline suggestions | Active-file context sent to the same AI provider | Implemented |
 
 ## Architecture
 
@@ -47,15 +47,15 @@ flowchart LR
   N --> AU[Auth.js]
   AU --> OP[GitHub / Google OAuth]
   N --> PR[Prisma]
-  PR --> DB[(MongoDB)]
+  PR --> DB[(Postgres / Neon)]
   B --> WC[StackBlitz WebContainer]
   WC --> ST[Starter template filesystem]
   WC --> PV[Framework dev server / preview]
   B --> AI[Chat & completion API]
-  AI --> OL[Local Ollama / CodeLlama]
+  AI --> OL[OpenAI-compatible LLM · Groq]
 ```
 
-The browser loads a playground's persisted file tree or asks `GET /api/template/[id]` to serialize a selected starter. It mounts that tree in a WebContainer, installs dependencies, then selects `dev`, `serve`, or `start` from the template `package.json`. The `server-ready` event supplies the iframe preview URL. Read [Architecture](docs/ARCHITECTURE.md) and [WebContainers](docs/WEBCONTAINERS.md) for the execution flow.
+The browser loads a playground's persisted file tree or asks `GET /api/template/[id]` for a selected starter (bundled at build time into `lib/starters.json`). It mounts that tree in a WebContainer, installs dependencies, then selects `dev`, `serve`, or `start` from the template `package.json`. The `server-ready` event supplies the iframe preview URL. Read [Architecture](docs/ARCHITECTURE.md) and [WebContainers](docs/WEBCONTAINERS.md) for the execution flow.
 
 ## Framework templates
 
@@ -68,13 +68,13 @@ The browser loads a playground's persisted file tree or asks `GET /api/template/
 | Hono | `vibecode-starters/hono-nodejs-starter` | TypeScript | `npm run dev` |
 | Angular | `vibecode-starters/angular` | TypeScript | `npm run start` |
 
-The preview component checks scripts in this order: `dev`, `serve`, then `start`. These starters are required source assets; do not exclude them from deployments.
+The preview component checks scripts in this order: `dev`, `serve`, then `start`. These starters are the source for `lib/starters.json`; after editing one, run `npm run starters`.
 
 ## Quick start
 
 ### Prerequisites
 
-Node.js compatible with the checked-in lockfile, npm, MongoDB, and OAuth apps are required. For AI functionality, run Ollama with `codellama:latest`.
+Node.js compatible with the checked-in lockfile, npm, a Postgres database (a free [Neon](https://neon.tech) project works), and OAuth apps are required. For AI, set `AI_API_KEY` (free key at [console.groq.com](https://console.groq.com)), or point `AI_BASE_URL` at a local Ollama (`http://localhost:11434/v1`).
 
 ```bash
 git clone https://github.com/abirsarkar-wp/AURA-AI-Powered-Browser-Code-Editor.git
@@ -101,10 +101,11 @@ Copy [`.env.example`](.env.example); it contains placeholders only.
 
 | Variable | Required for | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | Prisma/MongoDB | MongoDB connection string. |
+| `DATABASE_URL` | Prisma/Postgres | Neon direct connection string (host without `-pooler`). |
 | `AUTH_SECRET` | Auth.js | Generate a unique long random value. |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub OAuth | OAuth app credentials. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth | OAuth client credentials. |
+| `AI_API_KEY` | AI chat + completion | Key for the OpenAI-compatible provider. Optional `AI_BASE_URL`, `AI_MODEL`. |
 
 Never commit `.env` files, credentials, access tokens, or database URLs. `.gitignore` permits only `.env.example`.
 
@@ -117,7 +118,7 @@ sequenceDiagram
   participant U as User
   participant A as AURA
   participant O as OAuth provider
-  participant M as Prisma / MongoDB
+  participant M as Prisma / Postgres
   U->>A: Start sign-in
   A->>O: Authorize GitHub or Google
   O->>A: OAuth callback
@@ -146,7 +147,7 @@ Saving an editor file updates the tree, persists it, and writes it into the acti
 
 ### AI paths
 
-`POST /api/chat` accepts a message and browser-held history. `POST /api/code-completion` accepts active-file content, cursor position, and filename; it extracts a context window and returns insertion text. Both make non-streaming calls to local Ollama CodeLlama. The `ChatMessage` Prisma model is not currently written by the chat UI/route. Details: [AI integration](docs/AI_INTEGRATION.md).
+`POST /api/chat` accepts a message and browser-held history. `POST /api/code-completion` accepts active-file content, cursor position, and filename; it extracts a context window and returns insertion text. Both make non-streaming calls through `lib/ai.ts` to an OpenAI-compatible API (Groq `llama-3.3-70b-versatile` by default). The `ChatMessage` Prisma model is not currently written by the chat UI/route. Details: [AI integration](docs/AI_INTEGRATION.md).
 
 ## API inventory
 
@@ -169,10 +170,21 @@ modules/dashboard/           Project dashboard and server actions
 modules/playground/          Editor, explorer, persistence, file-tree tools
 modules/webcontainers/       Browser runtime, terminal, live preview
 modules/ai-chat/             Chat interface
-prisma/schema.prisma         MongoDB data model
+prisma/schema.prisma         Postgres data model
 vibecode-starters/           Six required project starter templates
 docs/                        Architecture and operational documentation
 ```
+
+## Deploy to Cloudflare Workers
+
+1. Create a free Postgres database at [neon.tech](https://neon.tech) and copy its direct connection string.
+2. In Cloudflare → **Workers & Pages → Create → Import a repository**, pick this repo and set:
+   - Build command: `npm run build:cf` (creates tables with `prisma db push`, then builds with OpenNext)
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+3. Add every variable from `.env.example` under **Build → Variables and secrets** (the build needs `DATABASE_URL`) and under the Worker's **Settings → Variables and secrets** (runtime).
+4. Add `https://<your-worker>.workers.dev/api/auth/callback/github` (and `/google`) to your OAuth apps.
+
+`npm run preview` runs the app in the Workers runtime locally.
 
 ## Documentation
 

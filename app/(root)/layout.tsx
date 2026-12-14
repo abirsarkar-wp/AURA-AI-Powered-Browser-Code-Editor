@@ -5,8 +5,8 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    template: "VibeCode - Editor ",
-    default: "Code Editor For VibeCoders - VibeCode",
+    template: "%s | AURA",
+    default: "AURA – AI-Powered Web IDE",
   },
 };
 export default function HomeLayout({

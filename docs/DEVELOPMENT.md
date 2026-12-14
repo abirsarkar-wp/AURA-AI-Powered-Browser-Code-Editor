@@ -3,9 +3,9 @@
 ## Requirements
 
 - Node.js compatible with Next.js 15 and the checked-in npm lockfile
-- MongoDB Atlas or another reachable MongoDB instance
+- A Postgres database (a free Neon project works)
 - GitHub and/or Google OAuth apps
-- Optional: Ollama with `codellama:latest` for AI functions
+- An OpenAI-compatible AI key (`AI_API_KEY`, free at console.groq.com), or a local Ollama
 
 ```bash
 npm ci

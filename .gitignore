@@ -44,6 +44,11 @@ next-env.d.ts
 
 /lib/generated/prisma
 
+# cloudflare
+.open-next
+.wrangler
+.dev.vars
+
 # WebContainer/template runtime output
 /output/
 .webcontainer/

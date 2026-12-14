@@ -9,9 +9,11 @@ import { currentUser } from "@/modules/auth/actions";
 
 
 export const getPlaygroundById = async(id:string)=>{
+    const user = await currentUser();
+    if (!user?.id) return null;
     try {
         const playground = await db.playground.findUnique({
-            where:{id},
+            where:{id, userId:user.id},
             select:{
                 title:true,
                 templateFiles:{
@@ -29,9 +31,12 @@ export const getPlaygroundById = async(id:string)=>{
 
 export const SaveUpdatedCode = async(playgroundId:string , data:TemplateFolder)=>{
     const user = await currentUser();
-  if (!user) return null;
+  if (!user?.id) return null;
 
   try {
+    const owned = await db.playground.findFirst({ where: { id: playgroundId, userId: user.id } });
+    if (!owned) return null;
+
     const updatedPlayground = await db.templateFile.upsert({
         where:{
             playgroundId
