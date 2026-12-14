@@ -147,7 +147,7 @@ Saving an editor file updates the tree, persists it, and writes it into the acti
 
 ### AI paths
 
-`POST /api/chat` accepts a message and browser-held history. `POST /api/code-completion` accepts active-file content, cursor position, and filename; it extracts a context window and returns insertion text. Both make non-streaming calls through `lib/ai.ts` to an OpenAI-compatible API (Groq `llama-3.3-70b-versatile` by default). The `ChatMessage` Prisma model is not currently written by the chat UI/route. Details: [AI integration](docs/AI_INTEGRATION.md).
+`POST /api/chat` accepts a message and browser-held history. `POST /api/code-completion` accepts active-file content, cursor position, and filename; it extracts a context window and returns insertion text. Both make non-streaming calls through `lib/ai.ts` to an OpenAI-compatible API (Groq `openai/gpt-oss-120b` by default). The `ChatMessage` Prisma model is not currently written by the chat UI/route. Details: [AI integration](docs/AI_INTEGRATION.md).
 
 ## API inventory
 

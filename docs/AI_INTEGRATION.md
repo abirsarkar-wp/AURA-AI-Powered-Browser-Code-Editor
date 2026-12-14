@@ -1,6 +1,6 @@
 # AI integration
 
-AURA contains two non-streaming AI pathways. Both call `chatCompletion` in `lib/ai.ts`, which posts to any OpenAI-compatible `/chat/completions` endpoint. Configure it with `AI_API_KEY`, and optionally `AI_BASE_URL` (default `https://api.groq.com/openai/v1`) and `AI_MODEL` (default `llama-3.3-70b-versatile`). A local Ollama works with `AI_BASE_URL=http://localhost:11434/v1`.
+AURA contains two non-streaming AI pathways. Both call `chatCompletion` in `lib/ai.ts`, which posts to any OpenAI-compatible `/chat/completions` endpoint. Configure it with `AI_API_KEY`, and optionally `AI_BASE_URL` (default `https://api.groq.com/openai/v1`) and `AI_MODEL` (default `openai/gpt-oss-120b`). A local Ollama works with `AI_BASE_URL=http://localhost:11434/v1`.
 
 | Path | Client | Behaviour |
 | --- | --- | --- |
