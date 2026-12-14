@@ -9,6 +9,8 @@
 
 # AURA
 
+**Live demo:** [aura.event-booking-api.workers.dev](https://aura.event-booking-api.workers.dev) (sign in with GitHub)
+
 ### AI-Powered Browser Code Editor
 
 Code, run, preview, and manage multi-framework projects from a browser workspace. AURA combines a Next.js application, Auth.js authentication, Postgres (Neon) persistence, Monaco, xterm.js, and StackBlitz WebContainers. The checked-in starters initialize React, Next.js, Express, Vue, Hono, and Angular playgrounds.
