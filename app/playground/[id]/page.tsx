@@ -549,9 +549,6 @@ const MainPlaygroundPage = () => {
             <span className="px-2">
               {hasUnsavedChanges ? `${openFiles.filter((f) => f.hasUnsavedChanges).length} unsaved` : "All saved"}
             </span>
-            <span className="px-2">
-              {serverUrl ? "● Dev server running" : containerError ? "Dev server failed" : "Starting dev server…"}
-            </span>
             <span className="ml-auto" />
             <button className={statusItem} onClick={aiSuggestions.toggleEnabled} title="Toggle AI inline suggestions">
               {!aiSuggestions.isEnabled
