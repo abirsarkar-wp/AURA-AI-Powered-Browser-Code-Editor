@@ -23,7 +23,11 @@ const UserButton = () => {
       <DropdownMenuTrigger>
         <div className={cn("relative rounded-full")}>
           <Avatar>
-            <AvatarImage src={user?.image!} alt={user?.name!} />
+            {/* Proxied same-origin: the COEP header WebContainers need blocks cross-origin avatar images */}
+            <AvatarImage
+              src={user?.image ? `/_next/image?url=${encodeURIComponent(user.image)}&w=64&q=75` : undefined}
+              alt={user?.name ?? "User avatar"}
+            />
             <AvatarFallback className="bg-red-500">
               <User className="text-white" />
             </AvatarFallback>

@@ -34,7 +34,7 @@ import {
   TemplateFolder,
   TemplateItem,
 } from "@/modules/playground/lib/path-to-json";
-import WebContainerPreview from "@/modules/webcontainers/components/webcontainer-preview";
+import dynamic from "next/dynamic";
 import { useWebContainer } from "@/modules/webcontainers/hooks/useWebContainer";
 import {
   AlertCircle,
@@ -54,6 +54,9 @@ import React, {
   useState,
 } from "react";
 import { toast } from "sonner";
+
+// xterm (inside the preview) touches `document` when imported, which crashed server rendering of this page
+const WebContainerPreview = dynamic(() => import("@/modules/webcontainers/components/webcontainer-preview"), { ssr: false });
 
 const MainPlaygroundPage = () => {
   const { id } = useParams<{ id: string }>();
