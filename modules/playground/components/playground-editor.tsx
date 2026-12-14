@@ -7,7 +7,7 @@ import { configureMonaco, defaultEditorOptions, getEditorLanguage } from "../lib
 
 
 interface PlaygroundEditorProps {
-  activeFile: TemplateFile | undefined
+  activeFile: (TemplateFile & { id: string }) | undefined
   content: string
   onContentChange: (value: string) => void
   suggestion: string | null
