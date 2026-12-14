@@ -32,6 +32,7 @@ import { AIChatSidePanel } from "@/modules/ai-chat/components/ai-chat-sidebarpan
 
 interface ToggleAIProps {
   isEnabled: boolean;
+  activeFile?: { filename: string; fileExtension: string; content: string };
   onToggle: (value: boolean) => void;
   
   suggestionLoading: boolean;
@@ -46,6 +47,7 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
   suggestionLoading,
   loadingProgress = 0,
   activeFeature,
+  activeFile,
 }) => {
   const [isChatOpen, setIsChatOpen] = useState(false);
 
@@ -170,6 +172,7 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
 <AIChatSidePanel
 isOpen={isChatOpen}
 onClose={() => setIsChatOpen(false)}
+activeFile={activeFile}
 
 />
     </>

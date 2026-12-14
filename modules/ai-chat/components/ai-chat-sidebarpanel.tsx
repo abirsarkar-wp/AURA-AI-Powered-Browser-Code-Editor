@@ -62,6 +62,7 @@ interface ChatMessage {
 interface AIChatSidePanelProps {
     isOpen: boolean;
     onClose: () => void;
+    activeFile?: { filename: string; fileExtension: string; content: string };
 
 }
 
@@ -111,7 +112,7 @@ const MessageTypeIndicator: React.FC<{
 export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
     isOpen,
     onClose,
-
+    activeFile,
 }) => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
@@ -123,7 +124,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
     const [filterType, setFilterType] = useState<string>("all");
     const [autoSave, setAutoSave] = useState(true);
     const [streamResponse, setStreamResponse] = useState(true);
-    const [model, setModel] = useState<string>("gpt-6");
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -179,7 +179,12 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
     setIsLoading(true);
 
     try {
-      const contextualMessage = getChatModePrompt(chatMode, input.trim());
+      // Give the AI the file being edited so answers are about this code, not generic
+      const fileName = activeFile && [activeFile.filename, activeFile.fileExtension].filter(Boolean).join(".");
+      const fileContext = activeFile
+        ? `Currently open file: ${fileName}\n\`\`\`\n${activeFile.content.slice(0, 8000)}\n\`\`\`\n\n`
+        : "";
+      const contextualMessage = fileContext + getChatModePrompt(chatMode, input.trim());
 
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -194,7 +199,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
           })),
           stream: streamResponse,
           mode: chatMode,
-          model,
         }),
       });
 
@@ -387,18 +391,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
                                 </TabsList>
 
                                 <div className="flex items-center gap-2">
-                                    <div className="hidden sm:flex items-center gap-2 text-xs text-zinc-400">
-                                        <span className="text-zinc-500">Model:</span>
-                                        <select
-                                            value={model}
-                                            onChange={(e) => setModel(e.target.value)}
-                                            className="bg-zinc-900/60 border border-zinc-800 rounded px-2 py-1 text-zinc-200 focus:outline-none"
-                                        >
-                                            <option value="gpt-6">gpt-6</option>
-                                            <option value="codellama">codellama</option>
-                                            <option value="llama2">llama2</option>
-                                        </select>
-                                    </div>
                                     <div className="relative">
                                         <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-zinc-500" />
                                         <Input

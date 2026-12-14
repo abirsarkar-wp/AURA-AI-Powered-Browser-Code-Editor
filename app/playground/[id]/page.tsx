@@ -414,6 +414,7 @@ const MainPlaygroundPage = () => {
                 isEnabled={aiSuggestions.isEnabled}
                 onToggle={aiSuggestions.toggleEnabled}
                 suggestionLoading={aiSuggestions.isLoading}
+                activeFile={activeFile}
                />
 
                 <DropdownMenu>

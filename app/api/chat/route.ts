@@ -45,6 +45,10 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    // Client sends the open file (capped at 8k chars) plus the question; refuse anything far larger
+    if (message.length > 20000) {
+      return NextResponse.json({ error: "Message is too long" }, { status: 413 });
+    }
 
     // Validate history format
     const validHistory = Array.isArray(history)
