@@ -34,7 +34,8 @@ export const useAISuggestions = (): UseAISuggestionsReturn => {
     const fetchSuggestion = useCallback(async (type: string, editor: any) => {
         setState((currentState) => {
 
-            if (!currentState.isEnabled) {
+            // One request at a time: typing pauses can't stack up calls against the rate limit
+            if (!currentState.isEnabled || currentState.isLoading) {
                 return currentState
             }
 

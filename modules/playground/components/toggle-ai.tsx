@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,7 +25,13 @@ import {
 } from "lucide-react";
 import React from "react";
 import { cn } from "@/lib/utils";
-import { AIChatSidePanel } from "@/modules/ai-chat/components/ai-chat-sidebarpanel";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+
+// Markdown + KaTeX are heavy: load the chat panel the first time it opens, not with the editor
+const AIChatSidePanel = dynamic(() =>
+  import("@/modules/ai-chat/components/ai-chat-sidebarpanel").then((m) => m.AIChatSidePanel)
+);
 
 
 
@@ -38,6 +43,8 @@ interface ToggleAIProps {
   suggestionLoading: boolean;
   loadingProgress?: number;
   activeFeature?: string;
+  isChatOpen: boolean;
+  onChatOpenChange: (open: boolean) => void;
 }
 
 const ToggleAI: React.FC<ToggleAIProps> = ({
@@ -48,23 +55,21 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
   loadingProgress = 0,
   activeFeature,
   activeFile,
+  isChatOpen,
+  onChatOpenChange: setIsChatOpen,
 }) => {
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  // Stays mounted after the first open so the conversation survives closing the panel
+  const [chatLoaded, setChatLoaded] = useState(false);
+  if (isChatOpen && !chatLoaded) setChatLoaded(true);
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button 
-            size="sm" 
-            variant={isEnabled ? "default" : "outline"}
-            className={cn(
-              "relative gap-2 h-8 px-3 text-sm font-medium transition-all duration-200",
-              isEnabled 
-                ? "bg-zinc-900 hover:bg-zinc-800 text-zinc-50 border-zinc-800 dark:bg-zinc-50 dark:hover:bg-zinc-200 dark:text-zinc-900 dark:border-zinc-200" 
-                : "bg-background hover:bg-accent text-foreground border-border",
-              suggestionLoading && "opacity-75"
-            )}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 gap-1.5 px-2 text-xs"
             onClick={(e) => e.preventDefault()}
           >
             {suggestionLoading ? (
@@ -73,11 +78,7 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
               <Bot className="h-4 w-4" />
             )}
             <span>AI</span>
-            {isEnabled ? (
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-            ) : (
-              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-            )}
+            <div className={cn("w-1.5 h-1.5 rounded-full", isEnabled ? "bg-green-500" : "bg-muted-foreground")} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
@@ -169,12 +170,12 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-<AIChatSidePanel
+{chatLoaded && <AIChatSidePanel
 isOpen={isChatOpen}
 onClose={() => setIsChatOpen(false)}
 activeFile={activeFile}
 
-/>
+/>}
     </>
   );
 };

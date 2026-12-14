@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Copy, Trash2, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { codeFontFamily } from "@/lib/fonts";
 
 interface TerminalProps {
   webcontainerUrl?: string;
@@ -50,10 +51,10 @@ TerminalComponent = forwardRef<TerminalRef, TerminalProps>(({
 
   const terminalThemes = {
     dark: {
-      background: "#09090B",
-      foreground: "#FAFAFA",
-      cursor: "#FAFAFA",
-      cursorAccent: "#09090B",
+      background: "#181818",
+      foreground: "#CCCCCC",
+      cursor: "#AEAFAD",
+      cursorAccent: "#181818",
       selection: "#27272A",
       black: "#18181B",
       red: "#EF4444",
@@ -277,8 +278,8 @@ TerminalComponent = forwardRef<TerminalRef, TerminalProps>(({
 
     const terminal = new Terminal({
       cursorBlink: true,
-      fontFamily: '"Fira Code", "JetBrains Mono", "Consolas", monospace',
-      fontSize: 14,
+      fontFamily: codeFontFamily,
+      fontSize: 13,
       lineHeight: 1.2,
       letterSpacing: 0,
       theme: terminalThemes[theme],
@@ -421,19 +422,14 @@ TerminalComponent = forwardRef<TerminalRef, TerminalProps>(({
   }, [webContainerInstance, connectToWebContainer, isConnected]);
 
   return (
-    <div className={cn("flex flex-col h-full bg-background border rounded-lg overflow-hidden", className)}>
+    <div className={cn("flex flex-col h-full bg-sidebar overflow-hidden", className)}>
       {/* Terminal Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/50">
+      <div className="flex h-8 items-center justify-between px-3 border-y">
         <div className="flex items-center gap-2">
-          <div className="flex gap-1">
-            <div className="w-3 h-3 rounded-full bg-red-500"></div>
-            <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-            <div className="w-3 h-3 rounded-full bg-green-500"></div>
-          </div>
-          <span className="text-sm font-medium">WebContainer Terminal</span>
+          <span className="text-[11px] font-medium uppercase tracking-wide">Terminal</span>
           {isConnected && (
             <div className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+              <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
               <span className="text-xs text-muted-foreground">Connected</span>
             </div>
           )}

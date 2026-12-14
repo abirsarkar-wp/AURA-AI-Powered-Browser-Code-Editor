@@ -1,19 +1,11 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -25,31 +17,34 @@ import LoadingStep from "@/modules/playground/components/loader";
 import {PlaygroundEditor} from "@/modules/playground/components/playground-editor";
 import { TemplateFileTree } from "@/modules/playground/components/playground-explorer";
 import ToggleAI from "@/modules/playground/components/toggle-ai";
+import { CommandPalette, fileName, type PaletteCommand } from "@/modules/playground/components/command-palette";
 import { useAISuggestions } from "@/modules/playground/hooks/useAISuggestion";
 import { useFileExplorer } from "@/modules/playground/hooks/useFileExplorer";
 import { usePlayground } from "@/modules/playground/hooks/usePlayground";
 import { findFilePath } from "@/modules/playground/lib";
+import { getEditorLanguage } from "@/modules/playground/lib/editor-config";
 import {
   TemplateFile,
   TemplateFolder,
   TemplateItem,
 } from "@/modules/playground/lib/path-to-json";
 import dynamic from "next/dynamic";
+import { loader } from "@monaco-editor/react";
+import type { ImperativePanelHandle } from "react-resizable-panels";
 import { useWebContainer } from "@/modules/webcontainers/hooks/useWebContainer";
 import {
   AlertCircle,
-  Bot,
+  Command as CommandIcon,
   FileText,
   FolderOpen,
+  PanelRight,
   Save,
-  Settings,
   X,
 } from "lucide-react";
 import { useParams } from "next/navigation";
 import React, {
   useCallback,
   useEffect,
-  useReducer,
   useRef,
   useState,
 } from "react";
@@ -61,6 +56,15 @@ const WebContainerPreview = dynamic(() => import("@/modules/webcontainers/compon
 const MainPlaygroundPage = () => {
   const { id } = useParams<{ id: string }>();
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const previewPanelRef = useRef<ImperativePanelHandle>(null);
+  const { toggleSidebar } = useSidebar();
+
+  // Start downloading Monaco while the project data loads, instead of after it
+  useEffect(() => {
+    loader.init().catch(() => {});
+  }, []);
 
   const { playgroundData, templateData, isLoading, error, saveTemplateData } =
     usePlayground(id);
@@ -266,7 +270,7 @@ const MainPlaygroundPage = () => {
     ]
   );
 
-    const handleSaveAll = async () => {
+  const handleSaveAll = useCallback(async () => {
     const unsavedFiles = openFiles.filter((f) => f.hasUnsavedChanges);
 
     if (unsavedFiles.length === 0) {
@@ -277,22 +281,47 @@ const MainPlaygroundPage = () => {
     try {
       await Promise.all(unsavedFiles.map((f) => handleSave(f.id)));
       toast.success(`Saved ${unsavedFiles.length} file(s)`);
-    } catch (error) {
+    } catch {
       toast.error("Failed to save some files");
     }
-  };
+  }, [openFiles, handleSave]);
 
+  // Collapse instead of unmount, so hiding the preview keeps the dev server running
+  const togglePreview = useCallback(() => {
+    const panel = previewPanelRef.current;
+    if (!panel) return;
+    if (panel.isCollapsed()) panel.expand();
+    else panel.collapse();
+  }, []);
 
-  useEffect(()=>{
-    const handleKeyDown = (e:KeyboardEvent)=>{
-      if(e.ctrlKey && e.key === "s"){
-        e.preventDefault()
-        handleSave()
-      }
-    }
-     window.addEventListener("keydown", handleKeyDown);
-     return () => window.removeEventListener("keydown", handleKeyDown);
-  },[handleSave]);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      let action: (() => void) | undefined;
+      if (e.key === "F1" || (mod && key === "p")) action = () => setIsPaletteOpen((o) => !o);
+      else if (mod && key === "s") action = e.shiftKey ? handleSaveAll : () => handleSave().catch(() => {});
+      else if (mod && key === "j") action = togglePreview;
+      else if (mod && key === "i") action = () => setIsChatOpen((o) => !o);
+      if (!action) return;
+      e.preventDefault();
+      e.stopPropagation();
+      action();
+    };
+    // Capture phase: runs before Monaco and the browser (print, downloads) see the keys
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [handleSave, handleSaveAll, togglePreview]);
+
+  const commands: PaletteCommand[] = [
+    { label: "File: Save", shortcut: "Ctrl+S", run: () => handleSave().catch(() => {}) },
+    { label: "File: Save All", shortcut: "Ctrl+Shift+S", run: handleSaveAll },
+    { label: "View: Toggle Explorer", shortcut: "Ctrl+B", run: toggleSidebar },
+    { label: "View: Toggle Preview & Terminal", shortcut: "Ctrl+J", run: togglePreview },
+    { label: "AI: Open Chat", shortcut: "Ctrl+I", run: () => setIsChatOpen(true) },
+    { label: `AI: ${aiSuggestions.isEnabled ? "Disable" : "Enable"} Inline Suggestions`, run: aiSuggestions.toggleEnabled },
+    { label: "Editor: Close All Files", run: closeAllFiles },
+  ];
 
   if (error) {
     return (
@@ -350,6 +379,8 @@ const MainPlaygroundPage = () => {
     );
   }
 
+  const statusItem = "px-2 h-full flex items-center hover:bg-accent hover:text-accent-foreground";
+
   return (
     <TooltipProvider>
       <>
@@ -357,7 +388,7 @@ const MainPlaygroundPage = () => {
           data={templateData!}
           onFileSelect={handleFileSelect}
           selectedFile={activeFile}
-          title="File Explorer"
+          title="Explorer"
           onAddFile={wrappedHandleAddFile}
           onAddFolder={wrappedHandleAddFolder}
           onDeleteFile={wrappedHandleDeleteFile}
@@ -365,189 +396,177 @@ const MainPlaygroundPage = () => {
           onRenameFile={wrappedHandleRenameFile}
           onRenameFolder={wrappedHandleRenameFolder}
         />
-        <SidebarInset>
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
+        <SidebarInset className="h-svh overflow-hidden">
+          {/* Title bar: one slim row, everything else lives in the palette */}
+          <header className="flex h-10 shrink-0 items-center gap-1 border-b bg-sidebar px-2">
+            <SidebarTrigger className="size-7" />
+            <span className="truncate px-1 text-xs text-muted-foreground">
+              {playgroundData?.title || "Code Playground"}
+            </span>
 
-            <div className="flex flex-1 items-center gap-2">
-              <div className="flex flex-col flex-1">
-                <h1 className="text-sm font-medium">
-                  {playgroundData?.title || "Code Playground"}
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                  {openFiles.length} File(s) Open
-                  {hasUnsavedChanges && " • Unsaved changes"}
-                </p>
-              </div>
+            <button
+              onClick={() => setIsPaletteOpen(true)}
+              className="mx-auto flex h-6 w-full max-w-sm items-center gap-2 rounded-md border bg-background px-2 text-xs text-muted-foreground hover:border-ring/60"
+            >
+              <CommandIcon className="h-3 w-3" />
+              Search files and commands
+              <kbd className="ml-auto font-mono text-[10px]">Ctrl+P</kbd>
+            </button>
 
-              <div className="flex items-center gap-1">
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSave()}
-                      disabled={!activeFile || !activeFile.hasUnsavedChanges}
-                    >
-                      <Save className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Save (Ctrl+S)</TooltipContent>
-                </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button size="icon" variant="ghost" className="size-7" onClick={handleSaveAll} disabled={!hasUnsavedChanges} aria-label="Save all">
+                  <Save className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Save All (Ctrl+Shift+S)</TooltipContent>
+            </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={handleSaveAll}
-                      disabled={!hasUnsavedChanges}
-                    >
-                      <Save className="h-4 w-4" /> All
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Save All (Ctrl+Shift+S)</TooltipContent>
-                </Tooltip>
+            <ToggleAI
+              isEnabled={aiSuggestions.isEnabled}
+              onToggle={aiSuggestions.toggleEnabled}
+              suggestionLoading={aiSuggestions.isLoading}
+              activeFile={activeFile}
+              isChatOpen={isChatOpen}
+              onChatOpenChange={setIsChatOpen}
+            />
 
-               <ToggleAI
-                isEnabled={aiSuggestions.isEnabled}
-                onToggle={aiSuggestions.toggleEnabled}
-                suggestionLoading={aiSuggestions.isLoading}
-                activeFile={activeFile}
-               />
-
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="sm" variant="outline">
-                      <Settings className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() => setIsPreviewVisible(!isPreviewVisible)}
-                    >
-                      {isPreviewVisible ? "Hide" : "Show"} Preview
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={closeAllFiles}>
-                      Close All Files
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button size="icon" variant="ghost" className="size-7" onClick={togglePreview} aria-label="Toggle preview" aria-pressed={isPreviewVisible}>
+                  <PanelRight className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Toggle Preview (Ctrl+J)</TooltipContent>
+            </Tooltip>
           </header>
 
-          <div className="h-[calc(100vh-4rem)]">
-            {openFiles.length > 0 ? (
-              <div className="h-full flex flex-col">
-                <div className="border-b bg-muted/30">
-                  <Tabs
-                    value={activeFileId || ""}
-                    onValueChange={setActiveFileId}
-                  >
-                    <div className="flex items-center justify-between px-4 py-2">
-                      <TabsList className="h-8 bg-transparent p-0">
-                        {openFiles.map((file) => (
-                          <TabsTrigger
-                            key={file.id}
-                            value={file.id}
-                            className="relative h-8 px-3 data-[state=active]:bg-background data-[state=active]:shadow-sm group"
-                          >
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-3 w-3" />
-                              <span>
-                                {file.filename}.{file.fileExtension}
-                              </span>
-                              {file.hasUnsavedChanges && (
-                                <span className="h-2 w-2 rounded-full bg-orange-500" />
-                              )}
-                              <span
-                                className="ml-2 h-4 w-4 hover:bg-destructive hover:text-destructive-foreground rounded-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  closeFile(file.id);
-                                }}
-                              >
-                                <X className="h-3 w-3" />
-                              </span>
-                            </div>
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-
-                      {openFiles.length > 1 && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={closeAllFiles}
-                          className="h-6 px-2 text-xs"
+          {/* The preview panel is always mounted so npm install starts on page load, not on first file open */}
+          <ResizablePanelGroup direction="horizontal" className="min-h-0 flex-1">
+            <ResizablePanel id="editor" order={1} defaultSize={62} minSize={30}>
+              {openFiles.length > 0 ? (
+                <div className="h-full flex flex-col">
+                  <Tabs value={activeFileId || ""} onValueChange={setActiveFileId}>
+                    <TabsList className="h-9 w-full justify-start overflow-x-auto rounded-none border-b bg-sidebar p-0">
+                      {openFiles.map((file) => (
+                        <TabsTrigger
+                          key={file.id}
+                          value={file.id}
+                          onAuxClick={(e) => e.button === 1 && closeFile(file.id)}
+                          className="group h-full flex-none rounded-none border-0 border-r border-t-2 border-t-transparent px-3 text-xs text-muted-foreground data-[state=active]:border-t-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-border dark:data-[state=active]:border-t-ring dark:data-[state=active]:bg-background"
                         >
-                          Close All
-                        </Button>
-                      )}
-                    </div>
+                          <FileText className="size-3" />
+                          {fileName(file)}
+                          <span
+                            role="button"
+                            aria-label={`Close ${fileName(file)}`}
+                            className="ml-1 flex h-4 w-4 items-center justify-center rounded-sm hover:bg-accent"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              closeFile(file.id);
+                            }}
+                          >
+                            {/* Dirty dot, swapped for the close icon on hover, as in VS Code */}
+                            {file.hasUnsavedChanges && <span className="h-2 w-2 rounded-full bg-foreground group-hover:hidden" />}
+                            <X className={file.hasUnsavedChanges ? "hidden size-3 group-hover:block" : "size-3 opacity-0 group-hover:opacity-100 group-data-[state=active]:opacity-100"} />
+                          </span>
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
                   </Tabs>
+                  <div className="min-h-0 flex-1">
+                    <PlaygroundEditor
+                      activeFile={activeFile}
+                      content={activeFile?.content || ""}
+                      onContentChange={(value) =>
+                        activeFileId && updateFileContent(activeFileId, value)
+                      }
+                      suggestion={aiSuggestions.suggestion}
+                      suggestionLoading={aiSuggestions.isLoading}
+                      suggestionPosition={aiSuggestions.position}
+                      onAcceptSuggestion={(editor, monaco) => aiSuggestions.acceptSuggestion(editor, monaco)}
+                      onRejectSuggestion={(editor) => aiSuggestions.rejectSuggestion(editor)}
+                      onTriggerSuggestion={(type, editor) => aiSuggestions.fetchSuggestion(type, editor)}
+                    />
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <ResizablePanelGroup
-                    direction="horizontal"
-                    className="h-full"
-                  >
-                    <ResizablePanel defaultSize={isPreviewVisible ? 50 : 100}>
-                      <PlaygroundEditor
-                        activeFile={activeFile}
-                        content={activeFile?.content || ""}
-                        onContentChange={(value) => 
-                          activeFileId && updateFileContent(activeFileId , value)
-                        }
-                        suggestion={aiSuggestions.suggestion}
-                        suggestionLoading={aiSuggestions.isLoading}
-                        suggestionPosition={aiSuggestions.position}
-                        onAcceptSuggestion={(editor , monaco)=>aiSuggestions.acceptSuggestion(editor , monaco)}
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-6 text-muted-foreground">
+                  <p className="text-sm">Open a file to start coding</p>
+                  <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-2 text-xs">
+                    {[
+                      ["Show All Commands", "Ctrl+Shift+P"],
+                      ["Go to File", "Ctrl+P"],
+                      ["Toggle Explorer", "Ctrl+B"],
+                      ["Toggle Preview", "Ctrl+J"],
+                      ["AI Chat", "Ctrl+I"],
+                    ].map(([label, keys]) => (
+                      <React.Fragment key={label}>
+                        <dt className="text-right">{label}</dt>
+                        <dd><kbd className="rounded border bg-sidebar px-1.5 py-0.5 font-mono">{keys}</kbd></dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </ResizablePanel>
 
-                          onRejectSuggestion={(editor) =>
-                          aiSuggestions.rejectSuggestion(editor)
-                        }
-                        onTriggerSuggestion={(type, editor) =>
-                          aiSuggestions.fetchSuggestion(type, editor)
-                        }
-                      />
-                    </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel
+              id="preview"
+              order={2}
+              ref={previewPanelRef}
+              defaultSize={38}
+              minSize={15}
+              collapsible
+              collapsedSize={0}
+              onCollapse={() => setIsPreviewVisible(false)}
+              onExpand={() => setIsPreviewVisible(true)}
+            >
+              <WebContainerPreview
+                templateData={templateData}
+                instance={instance}
+                writeFileSync={writeFileSync}
+                isLoading={containerLoading}
+                error={containerError}
+                serverUrl={serverUrl!}
+                forceResetup={false}
+              />
+            </ResizablePanel>
+          </ResizablePanelGroup>
 
-                    {isPreviewVisible && (
-                      <>
-                        <ResizableHandle />
-                        <ResizablePanel defaultSize={50}>
-                          <WebContainerPreview
-                            templateData={templateData}
-                            instance={instance}
-                            writeFileSync={writeFileSync}
-                            isLoading={containerLoading}
-                            error={containerError}
-                            serverUrl={serverUrl!}
-                            forceResetup={false}
-                          />
-                        </ResizablePanel>
-                      </>
-                    )}
-                  </ResizablePanelGroup>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col h-full items-center justify-center text-muted-foreground gap-4">
-                <FileText className="h-16 w-16 text-gray-300" />
-                <div className="text-center">
-                  <p className="text-lg font-medium">No files open</p>
-                  <p className="text-sm text-gray-500">
-                    Select a file from the sidebar to start editing
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
+          {/* Status bar */}
+          <footer className="flex h-6 shrink-0 items-center border-t bg-sidebar text-[11px] text-muted-foreground">
+            <span className="px-2">
+              {hasUnsavedChanges ? `${openFiles.filter((f) => f.hasUnsavedChanges).length} unsaved` : "All saved"}
+            </span>
+            <span className="px-2">
+              {serverUrl ? "● Dev server running" : containerError ? "Dev server failed" : "Starting dev server…"}
+            </span>
+            <span className="ml-auto" />
+            <button className={statusItem} onClick={aiSuggestions.toggleEnabled} title="Toggle AI inline suggestions">
+              {!aiSuggestions.isEnabled
+                ? "AI off"
+                : aiSuggestions.isLoading
+                  ? "AI thinking…"
+                  : aiSuggestions.suggestion
+                    ? "AI: Tab to accept"
+                    : "AI ready"}
+            </button>
+            {activeFile && <span className="px-2">{getEditorLanguage(activeFile.fileExtension || "")}</span>}
+            <button className={statusItem} onClick={() => setIsPaletteOpen(true)}>
+              Ctrl+Shift+P
+            </button>
+          </footer>
         </SidebarInset>
+
+        <CommandPalette
+          open={isPaletteOpen}
+          onOpenChange={setIsPaletteOpen}
+          templateData={templateData}
+          commands={commands}
+          onOpenFile={handleFileSelect}
+        />
       </>
     </TooltipProvider>
   );

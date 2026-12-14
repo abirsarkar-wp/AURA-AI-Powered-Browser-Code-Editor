@@ -337,7 +337,7 @@ const startProcess = await instance.spawn(
     <div className="h-full w-full flex flex-col">
       {!previewUrl ? (
         <div className="h-full flex flex-col">
-          <div className="w-full max-w-md p-6 m-5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm mx-auto">
+          <div className="w-full max-w-md p-5 m-4 rounded-md bg-card mx-auto">
             <Progress
               value={(currentStep / totalSteps) * 100}
               className="h-2 mb-6"
@@ -364,7 +364,7 @@ const startProcess = await instance.spawn(
           </div>
 
           {/* Terminal */}
-          <div className="flex-1 p-4">
+          <div className="flex-1 min-h-0">
             <TerminalComponent
               ref={terminalRef}
               webContainerInstance={instance}

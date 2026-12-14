@@ -1,4 +1,5 @@
 import type { Monaco } from "@monaco-editor/react";
+import { codeFontFamily } from "@/lib/fonts";
 
 export const getEditorLanguage = (fileExtension: string): string => {
   const extension = fileExtension.toLowerCase();
@@ -64,8 +65,8 @@ export const configureMonaco = (monaco: Monaco) => {
       { token: "comment.block", foreground: "7C7C7C", fontStyle: "italic" },
       
       // Keywords
-      { token: "keyword", foreground: "C586C0", fontStyle: "bold" },
-      { token: "keyword.control", foreground: "C586C0", fontStyle: "bold" },
+      { token: "keyword", foreground: "569CD6" },
+      { token: "keyword.control", foreground: "C586C0" },
       { token: "keyword.operator", foreground: "D4D4D4" },
       
       // Strings
@@ -127,95 +128,38 @@ export const configureMonaco = (monaco: Monaco) => {
       { token: "invalid", foreground: "F44747", fontStyle: "underline" },
       { token: "invalid.deprecated", foreground: "D4D4D4", fontStyle: "strikethrough" },
     ],
+    // VS Code Dark+ surfaces: low contrast, so only syntax tokens carry colour
     colors: {
-      // Editor background
-      "editor.background": "#0D1117",
-      "editor.foreground": "#E6EDF3",
-      
-      // Line numbers
-      "editorLineNumber.foreground": "#7D8590",
-      "editorLineNumber.activeForeground": "#F0F6FC",
-      
-      // Cursor
-      "editorCursor.foreground": "#F0F6FC",
-      
-      // Selection
+      "editor.background": "#1E1E1E",
+      "editor.foreground": "#D4D4D4",
+      "editorLineNumber.foreground": "#6E7681",
+      "editorLineNumber.activeForeground": "#CCCCCC",
+      "editorCursor.foreground": "#AEAFAD",
       "editor.selectionBackground": "#264F78",
-      "editor.selectionHighlightBackground": "#ADD6FF26",
       "editor.inactiveSelectionBackground": "#3A3D41",
-      
-      // Current line
-      "editor.lineHighlightBackground": "#21262D",
-      "editor.lineHighlightBorder": "#30363D",
-      
-      // Gutter
-      "editorGutter.background": "#0D1117",
-      "editorGutter.modifiedBackground": "#BB800966",
-      "editorGutter.addedBackground": "#347D3966",
-      "editorGutter.deletedBackground": "#F8514966",
-      
-      // Scrollbar
-      "scrollbar.shadow": "#0008",
-      "scrollbarSlider.background": "#6E768166",
-      "scrollbarSlider.hoverBackground": "#6E768188",
-      "scrollbarSlider.activeBackground": "#6E7681BB",
-      
-      // Minimap
-      "minimap.background": "#161B22",
-      "minimap.selectionHighlight": "#264F78",
-      
-      // Find/Replace
-      "editor.findMatchBackground": "#9E6A03",
-      "editor.findMatchHighlightBackground": "#F2CC6080",
-      "editor.findRangeHighlightBackground": "#3FB95040",
-      
-      // Word highlight
-      "editor.wordHighlightBackground": "#575757B8",
-      "editor.wordHighlightStrongBackground": "#004972B8",
-      
-      // Brackets
+      "editor.selectionHighlightBackground": "#ADD6FF26",
+      "editor.lineHighlightBackground": "#FFFFFF0A",
+      "editor.lineHighlightBorder": "#00000000",
+      "editorGutter.background": "#1E1E1E",
+      "editorIndentGuide.background1": "#404040",
+      "editorIndentGuide.activeBackground1": "#707070",
       "editorBracketMatch.background": "#0064001A",
       "editorBracketMatch.border": "#888888",
-      
-      // Indentation guides
-      "editorIndentGuide.background": "#21262D",
-      "editorIndentGuide.activeBackground": "#30363D",
-      
-      // Ruler
-      "editorRuler.foreground": "#21262D",
-      
-      // Whitespace
-      "editorWhitespace.foreground": "#6E7681",
-      
-      // Error/Warning squiggles
-      "editorError.foreground": "#F85149",
-      "editorWarning.foreground": "#D29922",
-      "editorInfo.foreground": "#75BEFF",
-      "editorHint.foreground": "#EEEEEE",
-      
-      // Suggest widget
-      "editorSuggestWidget.background": "#161B22",
-      "editorSuggestWidget.border": "#30363D",
-      "editorSuggestWidget.foreground": "#E6EDF3",
-      "editorSuggestWidget.selectedBackground": "#21262D",
-      
-      // Hover widget
-      "editorHoverWidget.background": "#161B22",
-      "editorHoverWidget.border": "#30363D",
-      
-      // Panel
-      "panel.background": "#0D1117",
-      "panel.border": "#30363D",
-      
-      // Activity bar
-      "activityBar.background": "#0D1117",
-      "activityBar.foreground": "#E6EDF3",
-      "activityBar.border": "#30363D",
-      
-      // Side bar
-      "sideBar.background": "#0D1117",
-      "sideBar.foreground": "#E6EDF3",
-      "sideBar.border": "#30363D",
+      "editorGhostText.foreground": "#FFFFFF56",
+      "minimap.background": "#1E1E1E",
+      "scrollbar.shadow": "#00000000",
+      "scrollbarSlider.background": "#79797966",
+      "scrollbarSlider.hoverBackground": "#646464B3",
+      "scrollbarSlider.activeBackground": "#BFBFBF66",
+      "editorWidget.background": "#252526",
+      "editorWidget.border": "#454545",
+      "editorSuggestWidget.background": "#252526",
+      "editorSuggestWidget.border": "#454545",
+      "editorSuggestWidget.selectedBackground": "#04395E",
+      "editorHoverWidget.background": "#252526",
+      "editorHoverWidget.border": "#454545",
+      "editorStickyScroll.background": "#1E1E1E",
+      "focusBorder": "#0078D4",
     },
   });
 
@@ -265,7 +209,7 @@ export const configureMonaco = (monaco: Monaco) => {
 export const defaultEditorOptions = {
   // Font settings
   fontSize: 14,
-  fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, 'Liberation Mono', Menlo, Courier, monospace",
+  fontFamily: codeFontFamily,
   fontLigatures: true,
   fontWeight: "400",
   
@@ -273,16 +217,17 @@ export const defaultEditorOptions = {
   minimap: { 
     enabled: true,
     size: "proportional",
+    renderCharacters: false,
     showSlider: "mouseover"
   },
   scrollBeyondLastLine: false,
   automaticLayout: true,
-  padding: { top: 16, bottom: 16 },
+  padding: { top: 8, bottom: 8 },
   
   // Line settings
   lineNumbers: "on",
-  lineHeight: 20,
-  renderLineHighlight: "all",
+  lineHeight: 22,
+  renderLineHighlight: "line",
   renderWhitespace: "selection",
   
   // Indentation
@@ -335,7 +280,6 @@ export const defaultEditorOptions = {
   // Guides
   renderIndentGuides: true,
   highlightActiveIndentGuide: true,
-  rulers: [80, 120],
   
   // Performance
   disableLayerHinting: false,
@@ -346,7 +290,7 @@ export const defaultEditorOptions = {
   
   // Cursor
   cursorBlinking: "smooth",
-  cursorSmoothCaretAnimation: true,
+  cursorSmoothCaretAnimation: "on",
   cursorStyle: "line",
   cursorWidth: 2,
   
