@@ -3,6 +3,8 @@ import Google from "next-auth/providers/google"
 import type { NextAuthConfig } from "next-auth"
 
 export default{
+    // Behind Cloudflare the Host header is set by the platform; Auth.js only auto-trusts it on Vercel
+    trustHost: true,
     providers:[
         GitHub({
             clientId:process.env.AUTH_GITHUB_ID,

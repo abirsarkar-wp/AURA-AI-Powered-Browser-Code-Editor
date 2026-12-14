@@ -6,8 +6,6 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // esbuild's keepNames injects __name() into inline scripts (next-themes), which breaks in the browser
   "keep_names": false,
-  // Auth.js only auto-trusts the host on Vercel; secrets (AUTH_SECRET etc.) are set in the dashboard
-  "vars": { "AUTH_TRUST_HOST": "true" },
   // Don't delete variables added in the dashboard on each git deploy
   "keep_vars": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
