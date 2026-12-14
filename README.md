@@ -106,7 +106,7 @@ Copy [`.env.example`](.env.example); it contains placeholders only.
 | `DATABASE_URL` | Prisma/Postgres | Neon direct connection string (host without `-pooler`). |
 | `AUTH_SECRET` | Auth.js | Generate a unique long random value. |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub OAuth | OAuth app credentials. |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth | OAuth client credentials. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth (optional) | OAuth client credentials. The Google button only appears when these are set. |
 | `AI_API_KEY` | AI chat + completion | Key for the OpenAI-compatible provider. Optional `AI_BASE_URL`, `AI_MODEL`. |
 
 Never commit `.env` files, credentials, access tokens, or database URLs. `.gitignore` permits only `.env.example`.

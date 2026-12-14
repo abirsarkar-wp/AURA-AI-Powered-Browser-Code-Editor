@@ -35,12 +35,14 @@ const SignInFormClient = () => {
       </CardHeader>
 
       <CardContent className="grid gap-4">
+        {process.env.AUTH_GOOGLE_ID && (
         <form action={handleGoogleSignIn}>
           <Button type="submit" variant={"outline"} className="w-full">
             <Chrome className="mr-2 h-4 w-4" />
             <span>Sign in with google</span>
           </Button>
         </form>
+        )}
         <form action={handleGithubSignIn}>
           <Button type="submit" variant={"outline"} className="w-full">
             <Github className="mr-2 h-4 w-4" />

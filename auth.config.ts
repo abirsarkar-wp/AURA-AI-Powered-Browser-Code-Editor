@@ -9,10 +9,11 @@ export default{
             clientSecret:process.env.AUTH_GITHUB_SECRET,
             issuer: "https://github.com/login/oauth",
         }),
-        Google({
+        // Google is optional: only offered when its OAuth app is configured
+        ...(process.env.AUTH_GOOGLE_ID ? [Google({
             clientId:process.env.AUTH_GOOGLE_ID,
             clientSecret:process.env.AUTH_GOOGLE_SECRET,
             issuer: "https://accounts.google.com",
-        })
+        })] : []),
     ]
 } satisfies NextAuthConfig

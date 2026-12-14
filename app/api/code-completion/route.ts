@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { chatCompletion } from "@/lib/ai";
+import { aiGuard } from "@/lib/ai-guard";
 
 
 interface CodeSuggestionRequest {
@@ -24,6 +25,9 @@ interface CodeContext {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = await aiGuard();
+  if (blocked) return blocked;
+
   try {
     const body: CodeSuggestionRequest = await request.json();
 

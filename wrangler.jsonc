@@ -13,5 +13,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "aura" }],
   // Same-origin image proxy: keeps avatars working under the COEP header WebContainers needs
-  "images": { "binding": "IMAGES" }
+  "images": { "binding": "IMAGES" },
+  // Per-user cap on AI calls (chat + completion) so one account can't drain the AI quota
+  "ratelimits": [{ "name": "AI_LIMITER", "namespace_id": "2741", "simple": { "limit": 30, "period": 60 } }]
 }

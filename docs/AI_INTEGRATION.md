@@ -19,3 +19,5 @@ flowchart LR
 ```
 
 Responses are JSON, not streamed. The completion route returns a fallback comment when its AI request fails. Chat returns a 500 response on provider failure. The UI has model-selection controls, but the server uses the model set by `AI_MODEL`, and chat history is browser state rather than `ChatMessage` persistence.
+
+Both routes require a signed-in user and are rate limited per user (30 calls per minute across chat and completion) by the `AI_LIMITER` Workers rate-limit binding in `wrangler.jsonc`, enforced in `lib/ai-guard.ts`. Over the limit they return HTTP 429. Outside Cloudflare (plain `next dev`) the binding is absent and no limit applies.

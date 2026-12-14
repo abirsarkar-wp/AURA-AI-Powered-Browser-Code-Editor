@@ -1,4 +1,5 @@
 import { chatCompletion } from "@/lib/ai";
+import { aiGuard } from "@/lib/ai-guard";
 import { NextRequest, NextResponse } from "next/server";
 
 interface ChatMessage {
@@ -30,6 +31,9 @@ Always provide clear, practical answers. Use proper code formatting when showing
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await aiGuard();
+  if (blocked) return blocked;
+
   try {
     const body: ChatRequest = await req.json();
     const { message, history = [] } = body;

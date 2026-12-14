@@ -214,12 +214,15 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
           },
         ]);
       } else {
+        const { error } = await response.json().catch(() => ({}));
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
             content:
-              "Sorry, I encountered an error while processing your request. Please try again.",
+              response.status === 429 && error
+                ? error
+                : "Sorry, I encountered an error while processing your request. Please try again.",
             timestamp: new Date(),
             id: Date.now().toString(),
           },
