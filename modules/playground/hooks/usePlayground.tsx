@@ -43,7 +43,6 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
       if (typeof rawContent === "string") {
         const parsedContent = JSON.parse(rawContent);
         setTemplateData(parsedContent);
-        toast.success("playground loaded successfully");
         return;
       }
 
@@ -68,7 +67,6 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
           }
         );
       }
-      toast.success("Template loaded successfully");
     } catch (error) {
       console.error("Error loading playground:", error);
       setError("Failed to load playground data");
@@ -84,7 +82,6 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
     try {
           await SaveUpdatedCode(id, data);
       setTemplateData(data);
-      toast.success("Changes saved successfully");
     } catch (error) {
          console.error("Error saving template data:", error);
       toast.error("Failed to save changes");

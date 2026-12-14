@@ -57,6 +57,7 @@ const MainPlaygroundPage = () => {
   const { id } = useParams<{ id: string }>();
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [paletteCommandMode, setPaletteCommandMode] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const previewPanelRef = useRef<ImperativePanelHandle>(null);
   const { toggleSidebar } = useSidebar();
@@ -299,7 +300,12 @@ const MainPlaygroundPage = () => {
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       let action: (() => void) | undefined;
-      if (e.key === "F1" || (mod && key === "p")) action = () => setIsPaletteOpen((o) => !o);
+      if (e.key === "F1" || (mod && key === "p")) {
+        action = () => {
+          setPaletteCommandMode(e.key === "F1" || e.shiftKey);
+          setIsPaletteOpen((o) => !o);
+        };
+      }
       else if (mod && key === "s") action = e.shiftKey ? handleSaveAll : () => handleSave().catch(() => {});
       else if (mod && key === "j") action = togglePreview;
       else if (mod && key === "i") action = () => setIsChatOpen((o) => !o);
@@ -405,7 +411,10 @@ const MainPlaygroundPage = () => {
             </span>
 
             <button
-              onClick={() => setIsPaletteOpen(true)}
+              onClick={() => {
+                setPaletteCommandMode(false);
+                setIsPaletteOpen(true);
+              }}
               className="mx-auto flex h-6 w-full max-w-sm items-center gap-2 rounded-md border bg-background px-2 text-xs text-muted-foreground hover:border-ring/60"
             >
               <CommandIcon className="h-3 w-3" />
@@ -554,7 +563,13 @@ const MainPlaygroundPage = () => {
                     : "AI ready"}
             </button>
             {activeFile && <span className="px-2">{getEditorLanguage(activeFile.fileExtension || "")}</span>}
-            <button className={statusItem} onClick={() => setIsPaletteOpen(true)}>
+            <button
+              className={statusItem}
+              onClick={() => {
+                setPaletteCommandMode(true);
+                setIsPaletteOpen(true);
+              }}
+            >
               Ctrl+Shift+P
             </button>
           </footer>
@@ -562,6 +577,7 @@ const MainPlaygroundPage = () => {
 
         <CommandPalette
           open={isPaletteOpen}
+          commandMode={paletteCommandMode}
           onOpenChange={setIsPaletteOpen}
           templateData={templateData}
           commands={commands}

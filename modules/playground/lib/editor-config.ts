@@ -167,13 +167,14 @@ export const configureMonaco = (monaco: Monaco) => {
   monaco.editor.setTheme("modern-dark");
   
   // Configure additional editor settings
+  // Syntax errors only: the editor has no node_modules types, so type checks would flag every import as broken
   monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
-    noSemanticValidation: false,
+    noSemanticValidation: true,
     noSyntaxValidation: false,
   });
-  
+
   monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
-    noSemanticValidation: false,
+    noSemanticValidation: true,
     noSyntaxValidation: false,
   });
 
