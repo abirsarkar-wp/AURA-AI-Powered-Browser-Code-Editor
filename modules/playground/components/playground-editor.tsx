@@ -439,6 +439,9 @@ export const PlaygroundEditor = ({
     <div className="h-full relative">
       <Editor
         height="100%"
+        // One model per file: the TS worker reads the extension from the path (.tsx vs .js),
+        // and each tab keeps its own undo history, cursor and scroll position
+        path={activeFile?.id}
         value={content}
         onChange={(value) => onContentChange(value || "")}
         onMount={handleEditorDidMount}
